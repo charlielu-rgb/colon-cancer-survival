@@ -1,59 +1,61 @@
-# Statistical Analysis Plan (SAP)
+# Statistical Analysis Plan
 
-## 1. Study Objective
+## Objective
 
 Compare overall survival between levamisole plus fluorouracil and observation in patients with stage C colon cancer.
 
-## 2. Data Source
+## Data Source
 
-Historical clinical trial data from the R `survival::colon` dataset.
+Historical clinical trial data from survival::colon.
 
-## 3. Analysis Population
+## Analysis Population
 
-- Observation: 315 participants.
-- Combination therapy: 304 participants.
-- Total: 619 participants.
-- Exclude the levamisole-only treatment group.
+- Total source participants: 929.
+- Observation: 315.
+- Combination therapy: 304.
+- Analysis population: 619.
+- Exclude the levamisole-only group from efficacy analyses.
 
-## 4. Primary Endpoint
+## Endpoint
 
-Overall survival, measured from the source follow-up time.
+Overall survival measured in days.
 
 - Event: Death.
-- Censoring: No recorded death during follow-up.
-- Primary time point: Five years.
+- CNSR = 0: Death.
+- CNSR = 1: Censored.
+- Primary time point: Five years (1826.25 days).
 
-## 5. Statistical Methods
+## Statistical Methods
 
-- Kaplan–Meier estimation of survival probabilities.
-- Absolute difference in five-year survival with 95% confidence interval.
-- Log-rank test for survival comparison.
-- Unadjusted and adjusted Cox proportional hazards regression.
-- Schoenfeld residual test for proportional hazards.
-- Two-sided significance level of 0.05.
+- Kaplan–Meier survival estimation with log-log confidence intervals.
+- Absolute five-year survival difference with a 95% confidence interval using independent Greenwood variances.
+- Two-sided log-rank test.
+- Unadjusted Cox proportional hazards regression.
+- Cox regression adjusted for age and sex.
+- Schoenfeld residual tests.
+- Efron method for tied event times.
 
-## 6. Missing Data
+Observation and female are the reference categories.
 
-Report missing values. Use complete cases for adjusted regression when required. No missing survival times or event statuses will be imputed.
+Supporting tests are descriptive without multiplicity adjustment.
 
-## 7. Statistical Reporting
+## Missing Data
 
-Generate tables, listings and figures summarizing:
+Do not impute missing survival times or event statuses. Stop the analysis if required source records are invalid.
 
-- Patient characteristics.
-- Survival probabilities.
-- Treatment effect estimates.
-- Kaplan–Meier survival curves.
-- Model diagnostics.
+## Reporting
 
-## 8. Quality Control
+Generate eight tables, two figures and one participant listing.
 
-Verify participant counts, treatment assignments, event status, censoring indicators and statistical estimates.
+## Quality Control
 
-## 9. Software
+Validate participant counts, treatment assignments, survival times, censoring indicators, statistical estimates and generated outputs.
 
-R and the `survival` package.
+## Software
 
-## 10. Study Scope
+R and the survival package.
 
-This retrospective SAP supports an educational clinical biostatistics project using selected SDTM and ADaM conventions. It is not a prospective regulatory submission document.
+## Scope
+
+This is a retrospective educational SAP, not a prospective regulatory submission document.
+
