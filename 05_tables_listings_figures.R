@@ -1,9 +1,9 @@
 # Create output folders
 out <- "results/06_tlf"
+
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 dir.create("results/08_metadata", recursive = TRUE, showWarnings = FALSE)
 
-# Calculate statistics by treatment group
 byarm <- function(f) unname(sapply(groups, f))
 
 # Table 1: Participant accounting
@@ -48,11 +48,12 @@ t5 <- data.frame(
   P = pchisq(lr$chisq, 1, lower.tail = FALSE)
 )
 
-# Tables 6-8: Cox regression and diagnostics
+# Tables 6-8: Regression and diagnostics
 t6 <- cox_table(fit)
 t7 <- cox_table(adj)
+
 t8 <- rbind(
-  ph_table(fit, "Crude"),
+  ph_table(fit, "Unadjusted"),
   ph_table(adj, "Adjusted")
 )
 
@@ -91,10 +92,12 @@ png(file.path(out, "14.2.7.png"),
 
 par(mar = c(8, 5, 3, 2))
 
-plot(km, xscale = year, xlim = c(0, 5 * year),
-     ylim = c(0, 1), col = c("red", "blue"),
-     lwd = 2, conf.int = FALSE, mark.time = FALSE,
-     xaxt = "n", xlab = "", ylab = "Survival probability",
+plot(km, xscale = year,
+     xlim = c(0, 5 * year), ylim = c(0, 1),
+     col = c("red", "blue"), lwd = 2,
+     conf.int = FALSE, mark.time = FALSE,
+     xaxt = "n", xlab = "",
+     ylab = "Survival probability",
      main = "Five-year overall survival")
 
 axis(1, at = 0:5 * year, labels = 0:5)
@@ -138,7 +141,9 @@ dev.off()
 # Output index
 index <- data.frame(
   id = c("14.1.1", "14.1.2", paste0("14.2.", 1:8), "16.2.1"),
+
   kind = c(rep("Table", 8), rep("Figure", 2), "Listing"),
+
   title = c(
     "Participant accounting",
     "Baseline characteristics",
@@ -151,22 +156,6 @@ index <- data.frame(
     "Kaplan-Meier survival curves",
     "Treatment hazard ratios",
     "Participant survival listing"
-  ),
-  source = c("ADSL", "ADSL", rep("ADTTE", 4),
-             "ADSL and ADTTE", "ADSL and ADTTE",
-             "ADTTE", "ADSL and ADTTE", "ADTTE"),
-  note = c(
-    "All treatment groups",
-    "Two-arm analysis population",
-    "All follow-up",
-    "Estimates and 95% confidence intervals",
-    "Two-sided test",
-    "Observation reference group",
-    "Adjusted for age and sex",
-    "Schoenfeld residual tests",
-    "Annual numbers at risk",
-    "95% confidence intervals",
-    "Participant-level survival records"
   )
 )
 
@@ -178,5 +167,5 @@ index$file <- paste0(
 write.csv(index, "results/08_metadata/output-index.csv",
           row.names = FALSE)
 
-print(index)
+cat("11 statistical outputs generated.\n")
 
