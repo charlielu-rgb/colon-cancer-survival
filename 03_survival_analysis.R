@@ -1,24 +1,74 @@
-# Five-year absolute difference and supporting full follow-up models.
-arms <- c("Obs","Lev+5FU")
-a <- subset(adtte,FASFL=="Y")
-idx <- match(a$USUBJID,adsl$USUBJID)
-a <- transform(a,rx=factor(TRT01P,levels=arms),time=AVAL,status=1-CNSR,
-               age=adsl$AGE[idx],sex=as.integer(adsl$SEX[idx]=="M"))
-groups <- split(a,a$rx)
+library(survival)
+
+# Select analysis population
+a <- subset(adtte, FASFL == "Y")
+arms <- c("Obs", "Lev+5FU")
+
+a$rx <- factor(a$TRT01P, levels = arms)
+a$time <- a$AVAL
+a$status <- 1 - a$CNSR
+
+# Add age and sex
+i <- match(a$USUBJID, adsl$USUBJID)
+a$age <- adsl$AGE[i]
+a$sex <- as.integer(adsl$SEX[i] == "M")
+
+groups <- split(a, a$rx)
 year <- 365.25
-km <- survfit(Surv(time,status)~rx,data=a,conf.type="log-log")
-s <- summary(km,times=5*year)
-delta <- diff(s$surv)
-ci <- delta + c(-1,1)*qnorm(.975)*sqrt(sum(s$std.err^2))
-fit <- coxph(Surv(time,status)~rx,data=a)
-adj <- coxph(Surv(time,status)~rx+age+sex,data=a)
-lr <- survdiff(Surv(time,status)~rx,data=a)
-cox_table <- function(m) {
-  z <- summary(m)
-  data.frame(Term=c("Combination vs observation","Age per year","Male vs female")[seq_along(coef(m))],
-             HR=z$conf.int[,1],Lower=z$conf.int[,3],Upper=z$conf.int[,4],P=z$coefficients[,5])
+
+# Kaplan-Meier survival analysis
+km <- survfit(Surv(time, status) ~ rx,
+              data = a, conf.type = "log-log")
+
+# Five-year survival and confidence interval
+s <- summary(km, times = 5 * year)
+
+stopifnot(length(s$surv) == 2, all(s$n.risk > 0))
+
+delta <- s$surv[2] - s$surv[1]
+se <- sqrt(sum(s$std.err^2))
+ci <- delta + c(-1, 1) * qnorm(0.975) * se
+
+# Log-rank test
+lr <- survdiff(Surv(time, status) ~ rx, data = a)
+
+# Cox regression
+fit <- coxph(Surv(time, status) ~ rx, data = a)
+
+adj <- coxph(Surv(time, status) ~ rx + age + sex,
+             data = a)
+
+# Prepare Cox regression tables
+cox_table <- function(model) {
+  z <- summary(model)
+  data.frame(
+    Term = c("Combination vs observation",
+             "Age per year",
+             "Male vs female")[seq_along(coef(model))],
+    HR = z$conf.int[, 1],
+    Lower = z$conf.int[, 3],
+    Upper = z$conf.int[, 4],
+    P = z$coefficients[, 5]
+  )
 }
-diagnostic <- function(m,nm) {
-  v <- cox.zph(m)$table
-  data.frame(Model=nm,Term=rownames(v),ChiSquare=v[,1],DF=v[,2],P=v[,3])
+
+# Proportional hazards diagnostics
+ph_table <- function(model, label) {
+  z <- cox.zph(model)$table
+  data.frame(
+    Model = label,
+    Term = rownames(z),
+    ChiSquare = z[, 1],
+    DF = z[, 2],
+    P = z[, 3]
+  )
 }
+
+# Display results
+print(s)
+print(100 * c(Difference = delta, Lower = ci[1], Upper = ci[2]))
+print(lr)
+print(cox_table(fit))
+print(cox_table(adj))
+print(cox.zph(fit))
+print(cox.zph(adj))
