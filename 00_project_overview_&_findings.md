@@ -1,12 +1,13 @@
-# Oncology Clinical Trial: Colon Cancer Survival Analysis
+
+# Oncology Clinical Trial: Overall Survival
 
 **R | Clinical Biostatistics | Survival Analysis | SDTM | ADaM | SAP | TLF | QC**
 
 ## Project Overview
 
-An end-to-end clinical statistical programming project evaluating overall survival in patients with stage C colon cancer receiving levamisole plus fluorouracil versus observation.
+A retrospective clinical trial analysis comparing overall survival between levamisole plus fluorouracil and observation in patients with stage C colon cancer.
 
-The project uses historical randomized clinical trial data from [survival::colon](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/colon.html), including 619 participants across the two selected treatment groups.
+Data source: [survival::colon](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/colon.html).
 
 ## Key Findings
 
@@ -16,68 +17,64 @@ The project uses historical randomized clinical trial data from [survival::colon
 | Deaths | 168 | 123 |
 | Five-year survival | 52.6% | 63.4% |
 
-- **Absolute survival improvement:** 10.8 percentage points (95% CI: 3.1–18.6).
-- **Hazard ratio:** 0.689 (95% CI: 0.546–0.869).
-- **Relative mortality hazard reduction:** 31.1%.
+- Absolute survival difference: 10.8 percentage points (95% CI: 3.1–18.6).
+- Unadjusted hazard ratio: 0.689 (95% CI: 0.546–0.869).
+- Adjusted hazard ratio: 0.687.
 
 ## Statistical Methods
 
 - Kaplan–Meier survival estimation.
-- Log-rank hypothesis testing.
+- Log-rank test.
 - Unadjusted and adjusted Cox regression.
-- Proportional hazards assumption assessment.
-- Treatment effect and confidence interval estimation.
+- Proportional hazards diagnostics.
 
-## Programming Workflow
+## Analysis Workflow
 
 ```mermaid
 flowchart TD
-    A["Clinical Trial Data"] --> B["SDTM: DM and DS"]
-    B --> C["ADaM: ADSL and ADTTE"]
-    C --> D["Survival Analysis"]
-    D --> E["Tables, Listings and Figures"]
-    E --> F["Quality Control"]
-    F --> G["Validated Statistical Outputs"]
+    A[Clinical Trial Data] --> B[02 Clinical Data Standardization]
+    B --> C[03 Analysis Dataset Construction]
+    C --> D[04 Survival Analysis]
+    D --> E[05 Tables Listings Figures]
+    E --> F[06 Quality Control]
+    F --> G[Final Statistical Report]
+    H[01 Statistical Analysis Plan] -.-> D
+    I[07 Run Analysis] -.-> B
 ```
 
 ## Repository Structure
 
 | File | Purpose |
 |---|---|
-| [SAP.md](SAP.md) | Statistical analysis plan |
-| [01_sdtm.R](01_sdtm.R) | Clinical data standardization |
-| [02_adam.R](02_adam.R) | Analysis dataset development |
-| [03_survival_analysis.R](03_survival_analysis.R) | Statistical modeling |
-| [04_tlf.R](04_tlf.R) | Clinical statistical reporting |
-| [05_quality_control.R](05_quality_control.R) | Automated validation |
-| [run_all.R](run_all.R) | Master execution program |
+| [01_statistical_analysis_plan.md](01_statistical_analysis_plan.md) | Statistical analysis plan |
+| [02_clinical_data_standardization.R](02_clinical_data_standardization.R) | SDTM-style DM and DS |
+| [03_analysis_dataset_construction.R](03_analysis_dataset_construction.R) | ADaM-style ADSL and ADTTE |
+| [04_survival_analysis.R](04_survival_analysis.R) | Statistical analysis |
+| [05_tables_listings_figures.R](05_tables_listings_figures.R) | Statistical reporting |
+| [06_quality_control.R](06_quality_control.R) | Automated validation |
+| [07_run_analysis.R](07_run_analysis.R) | Execute all programs |
 
-## Technical Deliverables
-
-- 2 SDTM-style domains: DM and DS.
-- 2 ADaM-style datasets: ADSL and ADTTE.
-- 11 numbered statistical outputs.
-- Automated quality control checks.
-- Retrospective statistical analysis plan.
-- Reproducible HTML statistical report.
-
-## Reproducibility
-
-Tested with R 4.5.0 and survival 3.8-3.
+## Reproduce the Analysis
 
 ```r
-if (!requireNamespace("survival", quietly = TRUE))
-    install.packages("survival")
-
-source("run_all.R")
+source("07_run_analysis.R")
 ```
 
-The master program executes all numbered scripts sequentially.
+## Deliverables
 
-**Statistical report:** `results/06_tlf/report.html`
+- Two SDTM-style domains.
+- Two ADaM-style datasets.
+- Eight statistical tables.
+- Two statistical figures.
+- One participant listing.
+- Sixteen automated quality checks.
+- HTML statistical report.
 
-**Quality control:** `results/07_qc/checks.csv`
+Report: `results/06_tlf/report.html`
 
-## Project Scope
+QC results: `results/07_qc/checks.csv`
 
-An educational clinical biostatistics project implementing selected CDISC conventions. The SAP is retrospective, and automated quality control does not replace independent programming validation. Generated participant-level records remain local.
+## Scope
+
+Educational implementation of selected CDISC conventions. The SAP is retrospective. Automated checks do not replace independent programming validation. Participant-level outputs remain local.
+
