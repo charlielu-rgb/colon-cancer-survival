@@ -1,9 +1,10 @@
 # Create QC folder
 dir.create("results/07_qc", recursive = TRUE, showWarnings = FALSE)
 
-# Independently calculate five-year Kaplan-Meier survival
+# Recalculate Kaplan-Meier survival
 manual_km <- function(g) {
   events <- unique(g$time[g$status == 1 & g$time <= 5 * year])
+
   result <- 1
 
   for (t in events) {
@@ -13,13 +14,6 @@ manual_km <- function(g) {
 
   result
 }
-
-# Name the three source checks
-names(source_checks) <- c(
-  "Source records",
-  "Demographic consistency",
-  "Valid mortality records"
-)
 
 # Quality control checks
 checks <- c(
@@ -78,7 +72,9 @@ qc <- data.frame(
 )
 
 write.csv(qc, "results/07_qc/checks.csv", row.names = FALSE)
-capture.output(sessionInfo(), file = "results/07_qc/session.txt")
+
+capture.output(sessionInfo(),
+               file = "results/07_qc/session.txt")
 
 print(qc)
 stopifnot(all(checks))
@@ -89,14 +85,25 @@ report <- file.path(out, "report.html")
 writeLines(c(
   "<html><body>",
   "<h1>Colon Cancer Survival Analysis</h1>",
-  sprintf("<p>Observation: %.1f%% five-year survival</p>", 100*s$surv[1]),
-  sprintf("<p>Combination: %.1f%% five-year survival</p>", 100*s$surv[2]),
-  sprintf("<p>Survival difference: %.1f percentage points</p>", 100*delta),
+
+  sprintf("<p>Observation: %.1f%% five-year survival</p>",
+          100 * s$surv[1]),
+
+  sprintf("<p>Combination: %.1f%% five-year survival</p>",
+          100 * s$surv[2]),
+
+  sprintf("<p>Survival difference: %.1f percentage points</p>",
+          100 * delta),
+
   sprintf("<p>Hazard ratio: %.3f</p>", t6$HR[1]),
-  sprintf("<p>Quality checks passed: %d/%d</p>", sum(checks), length(checks))
+
+  sprintf("<p>Quality checks passed: %d/%d</p>",
+          sum(checks), length(checks)),
+
+  "<p>Retrospective educational analysis.</p>"
 ), report)
 
-# Include tables, listings and figures
+# Include statistical outputs
 for (i in seq_len(nrow(index))) {
 
   cat("<h2>", index$id[i], index$title[i], "</h2>",
@@ -120,4 +127,5 @@ for (i in seq_len(nrow(index))) {
 
 cat("</body></html>", file = report, append = TRUE)
 
-message(sum(checks), "/", length(checks), " QC checks passed.")
+cat(sum(checks), "/", length(checks), "QC checks passed.\n")
+
